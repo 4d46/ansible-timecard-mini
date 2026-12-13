@@ -165,6 +165,23 @@ make deploy-bootstrap                   # connects with password, deploys SSH ke
 
 Subsequent deploys use `make deploy` (SSH key auth). Always run `make check` first to review the diff before applying.
 
+### Host keys
+Every run sends secrets to the device, so Ansible checks its SSH host key against `~/.ssh/known_hosts` before connecting. `ansible.cfg` uses `StrictHostKeyChecking=accept-new`, which is *trust on first use*:
+
+- **A host not yet in `known_hosts`** is added automatically on first contact.
+- **A host whose key has changed** stops the run with `REMOTE HOST IDENTIFICATION HAS CHANGED`. That is either a reflashed device or a different machine answering at its address, and only you can tell which.
+
+Trust on first use is only as good as that first contact, so check the key before the first run. On the device's console (not over the network):
+```bash
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+and compare it with what the network sees, from the control machine:
+```bash
+ssh-keyscan -t ed25519 <device-address> | ssh-keygen -lf -
+```
+
+**After reflashing** the device has new host keys, so the run fails until the old entry is removed. Check the new key as above, then `ssh-keygen -R <device-address>`, using the address in `ansible_host`. If the key changed and you did *not* reflash, stop and find out why before removing anything.
+
 ---
 
 ## Makefile targets
