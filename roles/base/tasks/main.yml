@@ -9,11 +9,19 @@
     name: "{{ locale }}"
     state: present
 
-- name: Update apt cache and upgrade packages
+# autoremove clears packages that were only ever installed as dependencies and
+# that nothing needs any more. In practice that is mostly old kernels: each
+# kernel update installs alongside the last, and without this they pile up.
+# apt never removes the running kernel. Software that isn't an apt package
+# must not rely on such packages: gnsstrack is statically linked, and certbot,
+# gnsstool and gnss_survey run in venvs that don't use system site-packages.
+# A package a role relies on directly must be installed by name.
+- name: Update apt cache, upgrade packages and remove unneeded ones
   ansible.builtin.apt:
     update_cache: true
     upgrade: dist
     cache_valid_time: 3600
+    autoremove: true
 
 - name: Remove unnecessary packages
   ansible.builtin.apt:
