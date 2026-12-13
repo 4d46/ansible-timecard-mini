@@ -184,6 +184,9 @@ ssh-keyscan -t ed25519 <device-address> | ssh-keygen -lf -
 
 ---
 
+### OS updates
+Every deploy runs `apt dist-upgrade`, then `autoremove`. The autoremove clears old kernels and other leftover dependencies, which otherwise pile up with each kernel update. `make check` can't preview either step, because check mode doesn't refresh the package lists. An upgrade can leave a reboot pending (`/var/run/reboot-required`). To see what autoremove would take on the device: `sudo apt-get --dry-run autoremove`. Any package a role relies on is installed by name, so autoremove never takes it.
+
 ## Makefile targets
 
 Run `make` (or `make help`) to list the targets with one-line descriptions and the options they accept. Plain `make` only prints the list; it never deploys.
